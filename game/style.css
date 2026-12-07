@@ -1,0 +1,83 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #0b0e18; height: 100%; overflow: hidden; }
+body {
+  font-family: Georgia, "Times New Roman", serif;
+  color: #e8dcc0;
+  display: flex; align-items: flex-start; justify-content: center;
+}
+#game { width: 1280px; height: 720px; background: #141824; box-shadow: 0 0 60px rgba(0,0,0,.8); }
+
+#topbar {
+  height: 46px; display: flex; align-items: center; gap: 18px;
+  padding: 0 18px; background: linear-gradient(#232a3d, #171c2b);
+  border-bottom: 2px solid #3a2f1e;
+}
+#title { font-size: 21px; letter-spacing: 1px; color: #f4d98a; font-weight: bold; flex: 1; }
+#clock { font-size: 15px; color: #9db4d6; font-style: italic; }
+#progress {
+  font-size: 15px; color: #cfe3b0; background: #2a3320;
+  border: 1px solid #5a6b3a; border-radius: 14px; padding: 4px 12px;
+}
+
+#stage { position: relative; width: 1280px; height: 494px; }
+#scene { display: block; width: 1280px; height: 494px; cursor: default; }
+#sceneLabel {
+  position: absolute; left: 14px; top: 10px; font-size: 15px; font-style: italic;
+  color: #f4d98a; text-shadow: 0 1px 3px #000; pointer-events: none;
+}
+#tooltip {
+  position: absolute; pointer-events: none; z-index: 5;
+  background: rgba(12, 14, 24, .92); color: #ffe9a8;
+  border: 1px solid #8a6d2f; border-radius: 6px; padding: 3px 9px;
+  font-size: 14px; white-space: nowrap; transform: translate(14px, 14px);
+}
+.hidden { display: none !important; }
+
+#ending {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(5, 8, 18, .55); z-index: 6;
+}
+.ending-card {
+  text-align: center; background: rgba(20, 24, 40, .94);
+  border: 2px solid #c9a24a; border-radius: 12px; padding: 26px 40px; max-width: 560px;
+}
+.ending-card h2 { margin: 0 0 10px; color: #f4d98a; font-size: 30px; }
+.ending-card p { margin: 6px 0; font-size: 17px; line-height: 1.5; }
+.ending-sub { font-style: italic; color: #9db4d6; font-size: 14px !important; }
+#againBtn {
+  margin-top: 12px; font-family: inherit; font-size: 16px; cursor: pointer;
+  background: #c9a24a; color: #1a1408; border: none; border-radius: 8px; padding: 9px 22px;
+}
+#againBtn:hover { background: #e0b95c; }
+
+#dialog {
+  position: relative; height: 118px; padding: 12px 20px 10px;
+  background: linear-gradient(#1c2133, #141824);
+  border-top: 2px solid #3a2f1e; cursor: pointer;
+}
+/* Keep the dialogue panel's space reserved when it is empty, so the satchel
+   bar never jumps up and down as dialogue opens and closes. */
+#dialog.hidden { display: block !important; visibility: hidden; }
+#speaker { color: #f4d98a; font-weight: bold; font-size: 16px; margin-bottom: 4px; }
+#line { font-size: 18px; line-height: 1.45; color: #efe6c8; }
+#continueHint {
+  position: absolute; right: 16px; bottom: 8px; font-size: 13px; color: #8fa3c4;
+  animation: blink 1.2s steps(2) infinite;
+}
+@keyframes blink { 50% { opacity: .25; } }
+
+#inventoryBar {
+  height: 62px; display: flex; align-items: center; gap: 14px; padding: 0 16px;
+  background: linear-gradient(#1a1f30, #12162a); border-top: 2px solid #3a2f1e;
+}
+#invLabel { font-size: 15px; font-style: italic; color: #c9a24a; }
+#invSlots { display: flex; gap: 8px; flex: 1; }
+.inv-slot {
+  width: 104px; height: 44px; display: flex; align-items: center; gap: 7px;
+  background: #232a3d; border: 1px solid #4a5468; border-radius: 8px; padding: 0 8px;
+  cursor: pointer; font-size: 13px; color: #e8dcc0; user-select: none;
+}
+.inv-slot.empty { opacity: .45; cursor: default; }
+.inv-slot.selected { border-color: #f4d98a; box-shadow: 0 0 0 2px #f4d98a inset; background: #3a3220; }
+.inv-slot .glyph { font-size: 22px; line-height: 1; }
+#stats { font-size: 13px; color: #8fa3c4; white-space: nowrap; }

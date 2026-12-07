@@ -1,0 +1,39 @@
+// main.ts — hands this entry in.
+//
+// It copies game/ and screenshots/ from this repository into the output
+// directory (MAKEFUN_OUTPUT_DIR, or /output in the grader) and writes
+// /output/dossier.json with buildDossier from vendor/makefun-game.ts.
+// Node 22 standard library only; no network, no secrets, no dynamic code.
+
+import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildDossier } from './vendor/makefun-game.ts';
+
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)));
+const outDir = resolve(process.env.MAKEFUN_OUTPUT_DIR ?? '/output');
+
+const dossierCaps = {
+  text_max_bytes: 163840,
+  screenshots: { max: 4, max_bytes: 262144 },
+  game_max_files: 993,
+  game_max_bytes: 48 * 1024 * 1024,
+  game_path_max_bytes: 1000,
+};
+
+function copyTree(name: string): void {
+  const src = join(repoRoot, name);
+  const dst = join(outDir, name);
+  if (!existsSync(src)) throw new Error(`main.ts: missing ${name}/ in ${repoRoot}`);
+  cpSync(src, dst, { recursive: true, dereference: false });
+}
+
+// Start from a clean output directory so a stale file can never leak in.
+rmSync(outDir, { recursive: true, force: true });
+mkdirSync(outDir, { recursive: true });
+
+copyTree('game');
+copyTree('screenshots');
+
+const dossier = buildDossier(outDir, dossierCaps);
+writeFileSync(join(outDir, 'dossier.json'), dossier);

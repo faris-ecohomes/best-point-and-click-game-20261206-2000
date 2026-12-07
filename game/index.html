@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Light of Gull Rock — a point and click adventure</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="game">
+  <header id="topbar">
+    <div id="title">The Last Light of Gull Rock</div>
+    <div id="clock" title="In-game time">23:40 &middot; Storm Night</div>
+    <div id="progress" title="Puzzles solved">Puzzles 0 / 3</div>
+  </header>
+
+  <div id="stage">
+    <canvas id="scene" width="1280" height="494"></canvas>
+    <div id="tooltip" class="hidden"></div>
+    <div id="sceneLabel"></div>
+    <div id="ending" class="hidden">
+      <div class="ending-card">
+        <h2>The light is back.</h2>
+        <p>Across the black water, a ship turns toward the beam.<br>
+        Gull Rock keeps its promise for one more night.</p>
+        <p class="ending-sub">Thank you for playing &mdash; Mira, Keeper&rsquo;s Apprentice</p>
+        <button id="againBtn" type="button">Play again</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dialog" class="hidden">
+    <div id="speaker">Narrator</div>
+    <div id="line"></div>
+    <div id="continueHint">click to continue &#9656;</div>
+  </div>
+
+  <footer id="inventoryBar">
+    <div id="invLabel">Satchel</div>
+    <div id="invSlots"></div>
+    <div id="stats" title="Scenes, puzzles, items and endings in this game">
+      3 scenes &middot; 3 puzzles &middot; 5 items &middot; 1 ending
+    </div>
+  </footer>
+</div>
+
+<script src="js/util.js"></script>
+<script src="js/world.js"></script>
+<script src="js/paint.js"></script>
+<script src="js/characters.js"></script>
+<script src="js/dialogue.js"></script>
+<script src="js/inventory.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/input.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
