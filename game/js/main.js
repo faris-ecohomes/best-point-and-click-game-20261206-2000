@@ -199,8 +199,13 @@ var Game = (function () {
 
   // ---- rendering --------------------------------------------------------------
 
+  // Hotspot labels are placed one by one; each new label tries several
+  // vertical offsets and takes the first that does not overlap a label
+  // already placed, so neighbours (Bram, the fireplace, the door) never
+  // stack on top of each other.
   function drawSparkles(t) {
-    sceneDef().hotspots.forEach(function (hs, idx) {
+    const placed = [];
+    sceneDef().hotspots.forEach(function (hs) {
       if (!isHotspotActive(hs)) return;
       const c = hotspotCenter(hs);
       const pulse = 0.55 + 0.35 * Math.sin(t * 2.4 + hs.x);
@@ -211,21 +216,28 @@ var Game = (function () {
       ctx.strokeStyle = '#f4d98a'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(c.x, c.y, 8 + 2 * Math.sin(t * 2.4 + hs.x), 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
-      if (revealLabels) {
-        ctx.save();
-        ctx.font = '13px Georgia, serif';
-        const label = hs.verb + ' ' + hotspotLabel(hs);
-        const w = ctx.measureText(label).width + 14;
-        ctx.fillStyle = 'rgba(12,14,24,0.92)';
-        ctx.strokeStyle = '#8a6d2f'; ctx.lineWidth = 1;
-        const bx = clamp(c.x - w / 2, 4, SCENE_W - w - 4);
-        // Alternate label above / below the sparkle so neighbours never collide.
-        const by = (idx % 2 === 0) ? c.y + 12 : c.y - 34;
-        ctx.beginPath(); ctx.roundRect(bx, by, w, 20, 6); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#ffe9a8';
-        ctx.fillText(label, bx + 7, by + 14);
-        ctx.restore();
+      if (!revealLabels) return;
+      ctx.save();
+      ctx.font = '13px Georgia, serif';
+      const label = hs.verb + ' ' + hotspotLabel(hs);
+      const w = ctx.measureText(label).width + 14;
+      const bx = clamp(c.x - w / 2, 4, SCENE_W - w - 4);
+      let by = c.y + 12;
+      for (const dy of [12, -34, 36, -58, 60]) {
+        const cand = c.y + dy;
+        const clash = placed.some(function (r) {
+          return bx < r.x + r.w && bx + w > r.x && cand < r.y + 22 && cand + 20 > r.y;
+        });
+        if (!clash) { by = cand; break; }
+        by = cand;
       }
+      placed.push({ x: bx, y: by, w: w });
+      ctx.fillStyle = 'rgba(12,14,24,0.92)';
+      ctx.strokeStyle = '#8a6d2f'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(bx, by, w, 20, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffe9a8';
+      ctx.fillText(label, bx + 7, by + 14);
+      ctx.restore();
     });
   }
 
@@ -268,6 +280,7 @@ var Game = (function () {
       Dialogue.say(DIALOG.shotLate);
     } else if (shot === 'cottage') {
       state.scene = 'cottage';
+      state.teapotTaken = true; state.keyTaken = true;
       state.clockMinutes = 23 * 60 + 52;
       Inventory.setList(['teapot', 'brassKey']);
       player = freshPlayer(830, 428);

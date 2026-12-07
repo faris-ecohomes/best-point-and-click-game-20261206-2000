@@ -79,24 +79,28 @@ function paintCottage(ctx, state) {
   ctx.fillRect(440, 360, 220, 14);
   ctx.fillRect(460, 374, 14, 54); ctx.fillRect(626, 374, 14, 54);
   speckle(ctx, rng, 440, 360, 220, 68, 80, ['#5a3a1e', '#241408'], 0.08, 0.2, 1, 3);
-  // teapot (copper, warm)
-  glow(ctx, 505, 340, 46, 'rgba(255,170,80,A)', 0.35);
-  ctx.fillStyle = '#b06a2e';
-  ctx.beginPath(); ctx.ellipse(505, 348, 30, 20, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#d98e3e';
-  ctx.beginPath(); ctx.ellipse(505, 338, 18, 12, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#8a4a1e'; ctx.fillRect(500, 322, 10, 8);
-  ctx.strokeStyle = '#8a4a1e'; ctx.lineWidth = 5;
-  ctx.beginPath(); ctx.arc(540, 344, 12, -Math.PI / 2, Math.PI / 2); ctx.stroke();
-  // steam
-  ctx.strokeStyle = 'rgba(230,230,230,0.4)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(505, 318); ctx.quadraticCurveTo(498, 300, 506, 286); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(515, 318); ctx.quadraticCurveTo(522, 302, 514, 288); ctx.stroke();
-  // rag
-  ctx.fillStyle = '#cfc4a8';
-  ctx.beginPath(); ctx.moveTo(566, 352); ctx.lineTo(606, 348); ctx.lineTo(614, 366); ctx.lineTo(572, 370); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = '#8a7a5a'; ctx.lineWidth = 1;
-  ctx.stroke();
+  // teapot (copper, warm) — only while Mira has not taken it yet
+  if (!state || !state.teapotTaken) {
+    glow(ctx, 505, 340, 46, 'rgba(255,170,80,A)', 0.35);
+    ctx.fillStyle = '#b06a2e';
+    ctx.beginPath(); ctx.ellipse(505, 348, 30, 20, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#d98e3e';
+    ctx.beginPath(); ctx.ellipse(505, 338, 18, 12, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#8a4a1e'; ctx.fillRect(500, 322, 10, 8);
+    ctx.strokeStyle = '#8a4a1e'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(540, 344, 12, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+    // steam
+    ctx.strokeStyle = 'rgba(230,230,230,0.4)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(505, 318); ctx.quadraticCurveTo(498, 300, 506, 286); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(515, 318); ctx.quadraticCurveTo(522, 302, 514, 288); ctx.stroke();
+  }
+  // rag — only while Mira has not taken it yet
+  if (!state || !state.ragTaken) {
+    ctx.fillStyle = '#cfc4a8';
+    ctx.beginPath(); ctx.moveTo(566, 352); ctx.lineTo(606, 348); ctx.lineTo(614, 366); ctx.lineTo(572, 370); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#8a7a5a'; ctx.lineWidth = 1;
+    ctx.stroke();
+  }
 
   // drawer cabinet
   ctx.fillStyle = '#4a2c16'; ctx.fillRect(700, 300, 100, 128);
@@ -302,7 +306,9 @@ function paintLantern(ctx, state) {
 var sceneCache = {};
 
 function paintScene(sceneId, state) {
-  const key = sceneId + '|' + (state.lampLit ? 'lit' : state.lensClean ? 'clean' : 'dark');
+  const key = sceneId + '|'
+    + (state.teapotTaken ? 't' : '') + (state.ragTaken ? 'r' : '')
+    + (state.lampLit ? 'lit' : state.lensClean ? 'clean' : 'dark');
   if (!sceneCache[key]) {
     const c = makeSceneCanvas();
     const ctx = c.getContext('2d');
