@@ -5,7 +5,7 @@
 // /output/dossier.json with buildDossier from vendor/makefun-game.ts.
 // Node 22 standard library only; no network, no secrets, no dynamic code.
 
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
@@ -29,8 +29,24 @@ function copyTree(name: string): void {
 }
 
 // Start from a clean output directory so a stale file can never leak in.
-rmSync(outDir, { recursive: true, force: true });
+// Never rm/rename/chmod outDir itself: in the grader sandbox it is a
+// mount point owned by root, and deleting it fails EACCES for user 65534.
+// Only remove the entries INSIDE it. cpSync preserves the repo's
+// read-only modes, so make every directory inside writable first —
+// otherwise a second run cannot unlink the previous run's output.
+function clearEntry(path: string): void {
+  const st = lstatSync(path);
+  if (st.isDirectory() && !st.isSymbolicLink()) {
+    // Writable BEFORE recursing: unlinking a child needs write on this dir.
+    chmodSync(path, 0o755);
+    for (const entry of readdirSync(path)) clearEntry(join(path, entry));
+  }
+  rmSync(path, { recursive: true, force: true });
+}
 mkdirSync(outDir, { recursive: true });
+for (const entry of readdirSync(outDir)) {
+  clearEntry(join(outDir, entry));
+}
 
 copyTree('game');
 copyTree('screenshots');
